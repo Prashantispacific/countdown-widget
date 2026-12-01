@@ -55,6 +55,15 @@ Countdown does **not** request `android.permission.INTERNET`. All events, styles
 
 ---
 
+## Download (APK)
+
+Pre-built APK releases are published directly on GitHub Releases:
+
+- **Latest Release (`v1.0.0`)**: [countdown-v1.0.0.apk](https://github.com/Prashantispacific/countdown-widget/releases/tag/v1.0.0)
+- **All Releases**: https://github.com/Prashantispacific/countdown-widget/releases
+
+---
+
 ## Build from Source
 
 ```bash
@@ -72,4 +81,7 @@ cd countdown-widget
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the **MIT License** — Copyright (c) 2026 Prashant. See the [LICENSE](LICENSE) file for the full license text.
+
+- **Third-Party Libraries**: Built with AndroidX, Jetpack Compose, Material Components for Android, and the Kotlin Standard Library (licensed under the Apache License, Version 2.0).
+- **Engineering Log**: See [ACTIVITY_LOG.md](ACTIVITY_LOG.md) for the development and troubleshooting thread.
