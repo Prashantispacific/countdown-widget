@@ -28,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Download
@@ -299,6 +300,19 @@ fun SettingsScreen(
                         title = "Terms & Conditions",
                         subtitle = "Usage terms & local backup notice",
                         onClick = { activeLegalDoc = LegalDocType.TERMS }
+                    )
+                    HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
+                    SettingsRow(
+                        icon = Icons.Outlined.Code,
+                        title = "Open Source Code",
+                        subtitle = "github.com/Prashantispacific/countdown-widget",
+                        onClick = {
+                            val intent = Intent(
+                                Intent.ACTION_VIEW,
+                                Uri.parse("https://github.com/Prashantispacific/countdown-widget")
+                            )
+                            context.startActivity(intent)
+                        }
                     )
                     HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f))
                     SettingsRow(

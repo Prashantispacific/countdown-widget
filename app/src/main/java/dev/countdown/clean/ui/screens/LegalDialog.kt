@@ -121,6 +121,10 @@ private fun TermsContent() {
 @Composable
 private fun LicensesContent() {
     LegalSection(
+        "Countdown (MIT License)",
+        "Source code available for public inspection at:\nhttps://github.com/Prashantispacific/countdown-widget"
+    )
+    LegalSection(
         "AndroidX & Jetpack Compose",
         "Copyright (C) The Android Open Source Project\nLicensed under the Apache License, Version 2.0."
     )
