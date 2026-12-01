@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Countdown</string>
+    <string name="widget_name_card">Countdown Card (Resizable)</string>
+    <string name="widget_name_circle">Countdown Ring (Compact)</string>
+    <string name="widget_description_card">Clean, customizable countdown card widget with progress and custom styles.</string>
+    <string name="widget_description_circle">Compact circular progress countdown widget.</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,24 A30,30 0 1,1 24,54"
+        android:strokeColor="#38BDF8"
+        android:strokeLineCap="round"
+        android:strokeWidth="6" />
+    <!-- Accent arc -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M24,54 A30,30 0 0,1 54,24"
+        android:strokeColor="#818CF8"
+        android:strokeLineCap="round"
+        android:strokeWidth="6" />
+    <!-- Clock hands -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,36 L54,54 L67,62"
+        android:strokeColor="#F8FAFC"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="5" />
+</vector>
