@@ -2,6 +2,8 @@ package dev.countdown.clean.ui.components
 
 import android.graphics.Typeface
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,8 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PushPin
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -29,7 +29,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -63,17 +67,48 @@ fun CountdownCard(
     val accentCol = Color(event.accentColor)
     val fontFamily = rememberComposeFontFamily(event.fontStyle)
 
-    Card(
+    val cardShape = RoundedCornerShape(26.dp)
+    val topHighlight = lerp(cardBg, accentCol, 0.08f)
+    val cardGradient = Brush.linearGradient(
+        colors = listOf(topHighlight, cardBg, lerp(cardBg, Color.Black, 0.16f)),
+        start = Offset(0f, 0f),
+        end = Offset(900f, 600f)
+    )
+    val rimGradient = Brush.linearGradient(
+        colors = listOf(textCol.copy(alpha = 0.22f), textCol.copy(alpha = 0.04f), Color.Transparent),
+        start = Offset(0f, 0f),
+        end = Offset(700f, 500f)
+    )
+
+    Box(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = cardBg),
-        border = BorderStroke(0.8.dp, textCol.copy(alpha = 0.08f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            .shadow(
+                elevation = 10.dp,
+                shape = cardShape,
+                ambientColor = accentCol.copy(alpha = 0.25f),
+                spotColor = Color.Black.copy(alpha = 0.45f)
+            )
+            .clip(cardShape)
+            .background(cardGradient)
+            .border(width = 1.dp, brush = rimGradient, shape = cardShape)
+            .clickable(onClick = onClick)
     ) {
+        // Subtle ambient glow inside card
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(accentCol.copy(alpha = 0.10f), Color.Transparent),
+                        center = Offset(180f, 120f),
+                        radius = 420f
+                    )
+                )
+        )
+
         Column(
-            modifier = Modifier.padding(if (isCompact) 16.dp else 20.dp)
+            modifier = Modifier.padding(if (isCompact) 16.dp else 22.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -96,7 +131,7 @@ fun CountdownCard(
                     Icon(
                         imageVector = Icons.Filled.PushPin,
                         contentDescription = "Pinned",
-                        tint = accentCol.copy(alpha = 0.8f),
+                        tint = accentCol.copy(alpha = 0.85f),
                         modifier = Modifier.size(14.dp)
                     )
                 }
@@ -113,7 +148,7 @@ fun CountdownCard(
                 overflow = TextOverflow.Ellipsis
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(18.dp))
 
             if (isCompact) {
                 Row(
@@ -151,15 +186,15 @@ fun CountdownCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             LinearProgressIndicator(
                 progress = { breakdown.progressFraction },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(2.dp)
-                    .clip(RoundedCornerShape(1.dp)),
-                color = accentCol.copy(alpha = 0.85f),
+                    .height(2.5.dp)
+                    .clip(RoundedCornerShape(2.dp)),
+                color = accentCol.copy(alpha = 0.9f),
                 trackColor = textCol.copy(alpha = 0.10f)
             )
         }
@@ -179,16 +214,16 @@ private fun TimeUnitChip(
             text = value.toString().padStart(2, '0'),
             color = accentColor,
             fontFamily = fontFamily,
-            fontSize = 28.sp,
+            fontSize = 29.sp,
             fontWeight = FontWeight.SemiBold,
             style = TextStyle(fontFeatureSettings = "tnum")
         )
         Text(
             text = label,
-            color = textColor.copy(alpha = 0.50f),
+            color = textColor.copy(alpha = 0.52f),
             fontSize = 9.sp,
             fontWeight = FontWeight.SemiBold,
-            letterSpacing = 1.sp
+            letterSpacing = 1.1.sp
         )
     }
 }
@@ -215,45 +250,120 @@ fun WidgetLivePreview(
             .padding(vertical = 8.dp),
         contentAlignment = Alignment.Center
     ) {
-        if (event.widgetShape == WidgetShape.CIRCLE) {
+        if (event.widgetShape == WidgetShape.CIRCLE || event.widgetShape == WidgetShape.HALO) {
+            val isHalo = event.widgetShape == WidgetShape.HALO
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Surface(
+                    modifier = Modifier.size(134.dp),
+                    shape = CircleShape,
+                    color = cardBg,
+                    border = BorderStroke(0.8.dp, textCol.copy(alpha = 0.14f)),
+                    shadowElevation = 6.dp
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        if (isHalo) {
+                            androidx.compose.foundation.Canvas(modifier = Modifier.size(126.dp)) {
+                                val tickCount = 24
+                                val rOuter = size.minDimension / 2f
+                                for (i in 0 until tickCount) {
+                                    val angleRad = Math.toRadians((i * (360.0 / tickCount)) - 90.0)
+                                    val startR = rOuter - 4.dp.toPx()
+                                    val endR = rOuter - 1.dp.toPx()
+                                    drawLine(
+                                        color = textCol.copy(alpha = 0.22f),
+                                        start = Offset(
+                                            center.x + (startR * kotlin.math.cos(angleRad)).toFloat(),
+                                            center.y + (startR * kotlin.math.sin(angleRad)).toFloat()
+                                        ),
+                                        end = Offset(
+                                            center.x + (endR * kotlin.math.cos(angleRad)).toFloat(),
+                                            center.y + (endR * kotlin.math.sin(angleRad)).toFloat()
+                                        ),
+                                        strokeWidth = 1.5.dp.toPx()
+                                    )
+                                }
+                            }
+                        }
+                        CircularProgressIndicator(
+                            progress = { breakdown.progressFraction },
+                            modifier = Modifier.size(if (isHalo) 110.dp else 120.dp),
+                            color = accentCol,
+                            trackColor = textCol.copy(alpha = 0.12f),
+                            strokeWidth = if (isHalo) 5.dp else 4.dp
+                        )
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = breakdown.primaryNumber,
+                                color = accentCol,
+                                fontFamily = fontFamily,
+                                fontSize = 40.sp,
+                                fontWeight = FontWeight.Bold,
+                                style = TextStyle(fontFeatureSettings = "tnum")
+                            )
+                            Text(
+                                text = "${breakdown.primaryUnit} ${breakdown.statusPrefix}",
+                                color = textCol.copy(alpha = 0.68f),
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                letterSpacing = 1.sp
+                            )
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = event.title.ifBlank { "Event Title" },
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.onBackground.copy(alpha = 0.85f),
+                    fontFamily = fontFamily,
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        } else if (event.widgetShape == WidgetShape.CAPSULE) {
             Surface(
-                modifier = Modifier.size(144.dp),
+                modifier = Modifier.fillMaxWidth(0.86f),
                 shape = CircleShape,
                 color = cardBg,
-                border = BorderStroke(0.8.dp, textCol.copy(alpha = 0.10f))
+                border = BorderStroke(1.2.dp, accentCol.copy(alpha = 0.45f)),
+                shadowElevation = 6.dp
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(
-                        progress = { breakdown.progressFraction },
-                        modifier = Modifier.size(130.dp),
-                        color = accentCol,
-                        trackColor = textCol.copy(alpha = 0.12f),
-                        strokeWidth = 4.dp
-                    )
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 22.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = event.title.ifBlank { "Event Title" },
-                            color = textCol.copy(alpha = 0.78f),
+                            color = textCol,
                             fontFamily = fontFamily,
-                            fontSize = 11.sp,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Medium,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(horizontal = 22.dp)
+                            overflow = TextOverflow.Ellipsis
                         )
+                        Text(
+                            text = TimeCalculator.formatShortDate(breakdown.effectiveTargetMillis),
+                            color = textCol.copy(alpha = 0.55f),
+                            fontSize = 11.sp
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(horizontalAlignment = Alignment.End) {
                         Text(
                             text = breakdown.primaryNumber,
                             color = accentCol,
                             fontFamily = fontFamily,
-                            fontSize = 34.sp,
+                            fontSize = 28.sp,
                             fontWeight = FontWeight.Bold,
                             style = TextStyle(fontFeatureSettings = "tnum")
                         )
                         Text(
                             text = "${breakdown.primaryUnit} ${breakdown.statusPrefix}",
-                            color = textCol.copy(alpha = 0.65f),
+                            color = textCol.copy(alpha = 0.68f),
                             fontSize = 9.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 0.8.sp
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
@@ -261,12 +371,13 @@ fun WidgetLivePreview(
         } else {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(24.dp),
                 color = cardBg,
                 border = BorderStroke(
                     0.8.dp,
-                    textCol.copy(alpha = if (event.widgetShape == WidgetShape.TRANSPARENT) 0.25f else 0.08f)
-                )
+                    textCol.copy(alpha = if (event.widgetShape == WidgetShape.TRANSPARENT) 0.25f else 0.12f)
+                ),
+                shadowElevation = if (event.widgetShape == WidgetShape.TRANSPARENT) 0.dp else 6.dp
             ) {
                 Column(modifier = Modifier.padding(18.dp)) {
                     Text(
@@ -303,8 +414,8 @@ fun WidgetLivePreview(
                         progress = { breakdown.progressFraction },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(2.dp)
-                            .clip(RoundedCornerShape(1.dp)),
+                            .height(2.5.dp)
+                            .clip(RoundedCornerShape(2.dp)),
                         color = accentCol,
                         trackColor = textCol.copy(alpha = 0.12f)
                     )

@@ -65,6 +65,10 @@
 
         <!-- Alarm & System Receivers -->
         <receiver
+            android:name=".widget.PinnedWidgetReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".receiver.AlarmReceiver"
             android:exported="false" />
 

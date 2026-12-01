@@ -9,9 +9,11 @@ enum class Recurrence(val label: String) {
 }
 
 enum class WidgetShape(val label: String) {
-    ROUNDED("Rounded Card"),
-    CIRCLE("Circle Ring"),
-    TRANSPARENT("Minimal Transparent")
+    ROUNDED("Card"),
+    CIRCLE("Ring"),
+    HALO("Halo"),
+    CAPSULE("Capsule"),
+    TRANSPARENT("Minimal")
 }
 
 enum class FontStyle(val label: String, val systemFamily: String) {

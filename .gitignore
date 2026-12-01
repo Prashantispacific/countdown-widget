@@ -4,12 +4,16 @@ build/
 app/build/
 */build/
 
-# Local SDK / IDE config
+# Local SDK / IDE configuration
 local.properties
 .idea/
 *.iml
 .DS_Store
-Thumbs.db
-*.hprof
-*.jks
+
+# Signing & packages
+*.apk
+*.aab
+*.ap_
 *.keystore
+*.jks
+captures/

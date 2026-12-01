@@ -29,15 +29,21 @@ data class ColorThemePreset(
     val accentColor: Int
 )
 
+/**
+ * Curated using color-theory psychology (calm, focus, warmth, clarity)
+ * with high WCAG contrast for legibility on OLED & daylight screens.
+ */
 val CuratedPresets = listOf(
-    ColorThemePreset("Midnight", 0xFF0F172A.toInt(), 0xFFF8FAFC.toInt(), 0xFF38BDF8.toInt()),
-    ColorThemePreset("Indigo", 0xFF1E1B4B.toInt(), 0xFFEEF2FF.toInt(), 0xFFA5B4FC.toInt()),
-    ColorThemePreset("Emerald", 0xFF064E3B.toInt(), 0xFFECFDF5.toInt(), 0xFF34D399.toInt()),
-    ColorThemePreset("Crimson", 0xFF450A0A.toInt(), 0xFFFEF2F2.toInt(), 0xFFFB7185.toInt()),
-    ColorThemePreset("Amber", 0xFF451A03.toInt(), 0xFFFFFBEB.toInt(), 0xFFFBBF24.toInt()),
-    ColorThemePreset("Obsidian", 0xFF09090B.toInt(), 0xFFFAFAFA.toInt(), 0xFFE4E4E7.toInt()),
-    ColorThemePreset("Cloud", 0xFFF8FAFC.toInt(), 0xFF0F172A.toInt(), 0xFF0284C7.toInt()),
-    ColorThemePreset("Blossom", 0xFFFDF2F8.toInt(), 0xFF500724.toInt(), 0xFFDB2777.toInt())
+    ColorThemePreset("Focus", 0xFF0F172A.toInt(), 0xFFF8FAFC.toInt(), 0xFF38BDF8.toInt()),
+    ColorThemePreset("Sage", 0xFF0D2622.toInt(), 0xFFECFDF5.toInt(), 0xFF6EE7B7.toInt()),
+    ColorThemePreset("Coral", 0xFF27122B.toInt(), 0xFFFFF1F2.toInt(), 0xFFFB7185.toInt()),
+    ColorThemePreset("Golden", 0xFF1F160F.toInt(), 0xFFFFFBEB.toInt(), 0xFFFBBF24.toInt()),
+    ColorThemePreset("Lavender", 0xFF1B1438.toInt(), 0xFFF5F3FF.toInt(), 0xFFC4B5FD.toInt()),
+    ColorThemePreset("Oceanic", 0xFF092230.toInt(), 0xFFECFEFF.toInt(), 0xFF22D3EE.toInt()),
+    ColorThemePreset("Obsidian", 0xFF050507.toInt(), 0xFFFAFAFA.toInt(), 0xFFA3E635.toInt()),
+    ColorThemePreset("Nordic", 0xFFF8FAFC.toInt(), 0xFF0F172A.toInt(), 0xFF2563EB.toInt()),
+    ColorThemePreset("Sand", 0xFFF5F0E6.toInt(), 0xFF1C1917.toInt(), 0xFFEA580C.toInt()),
+    ColorThemePreset("Matcha", 0xFFECFDF5.toInt(), 0xFF064E3B.toInt(), 0xFF059669.toInt())
 )
 
 @Composable
@@ -46,16 +52,23 @@ fun ColorPresetPicker(
     onSelectPreset: (ColorThemePreset) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val activeName = CuratedPresets.firstOrNull { it.cardColor == selectedCardColor }?.name
+
     Column(modifier = modifier.fillMaxWidth()) {
-        Text(
-            text = "Palette",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(bottom = 10.dp)
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 10.dp)
+        ) {
+            Text(
+                text = if (activeName != null) "Palette • $activeName" else "Palette",
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             items(CuratedPresets) { preset ->
                 val isSelected = preset.cardColor == selectedCardColor

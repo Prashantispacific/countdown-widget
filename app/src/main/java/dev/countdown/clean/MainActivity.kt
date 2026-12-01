@@ -85,7 +85,15 @@ class MainActivity : ComponentActivity() {
                                 WidgetUpdater.updateAll(this)
                             },
                             onOpenCalendarImport = { showCalendarSheet = true },
-                            onOpenSettings = { currentScreen = Screen.Settings }
+                            onOpenSettings = { currentScreen = Screen.Settings },
+                            onAddWidget = {
+                                val target = events.firstOrNull()
+                                if (target != null) {
+                                    pinWidgetToHome(target.widgetShape, target.id)
+                                } else {
+                                    Toast.makeText(this, "Create a countdown first, then add it as a widget.", Toast.LENGTH_SHORT).show()
+                                }
+                            }
                         )
                     }
 
@@ -123,6 +131,11 @@ class MainActivity : ComponentActivity() {
                                 AlarmScheduler.scheduleAll(this)
                                 WidgetUpdater.updateAll(this)
                             },
+                            onClearAll = {
+                                events.forEach { repo.deleteEvent(it.id) }
+                                AlarmScheduler.scheduleAll(this)
+                                WidgetUpdater.updateAll(this)
+                            },
                             onBack = { currentScreen = Screen.Home }
                         )
                     }
@@ -151,13 +164,22 @@ class MainActivity : ComponentActivity() {
             Toast.makeText(this, "Add the widget from your launcher's widget picker.", Toast.LENGTH_LONG).show()
             return
         }
-        val providerClass = if (shape == WidgetShape.CIRCLE) {
+        val providerClass = if (shape == WidgetShape.CIRCLE || shape == WidgetShape.HALO) {
             CircleCountdownWidgetProvider::class.java
         } else {
             CountdownWidgetProvider::class.java
         }
         val provider = ComponentName(this, providerClass)
-        val success = manager.requestPinAppWidget(provider, null, null)
+        val callbackIntent = android.content.Intent(this, dev.countdown.clean.widget.PinnedWidgetReceiver::class.java).apply {
+            putExtra(dev.countdown.clean.widget.PinnedWidgetReceiver.EXTRA_EVENT_ID, eventId)
+        }
+        val successCallback = android.app.PendingIntent.getBroadcast(
+            this,
+            eventId.toInt(),
+            callbackIntent,
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_MUTABLE
+        )
+        val success = manager.requestPinAppWidget(provider, null, successCallback)
         if (!success) {
             Toast.makeText(this, "Could not request widget pin; add it manually from launcher.", Toast.LENGTH_LONG).show()
         }
